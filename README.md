@@ -53,3 +53,6 @@ My coursework for the UH Kubernetes course
 - [4.8.](https://github.com/juhamyllari/kubernetes-coursework/tree/4.8/the_project)
 - [4.9.](https://github.com/juhamyllari/kubernetes-coursework/tree/4.9/the_project)
 - [4.10.](https://github.com/juhamyllari/kubernetes-coursework/tree/4.10/the_project)
+
+## Chapter 6
+- [5.1.](https://github.com/juhamyllari/kubernetes-coursework/tree/5.1/dummysite)

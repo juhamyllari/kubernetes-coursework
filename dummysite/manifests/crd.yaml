@@ -1,0 +1,29 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  # Must be <plural>.<group>
+  name: dummysites.stable.dwk
+spec:
+  group: stable.dwk
+  scope: Namespaced
+  names:
+    kind: DummySite
+    plural: dummysites
+    singular: dummysite
+    shortNames:
+      - ds
+  versions:
+    - name: v1
+      served: true    # the API server exposes this version
+      storage: true   # and persists objects in this version
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec:
+              type: object
+              required:
+                - website_url
+              properties:
+                website_url:
+                  type: string

@@ -1,0 +1,38 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: dummysite-controller
+  namespace: default
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: dummysite-controller
+  namespace: default
+rules:
+  # Watch DummySites (the custom resource defined in crd.yaml)
+  - apiGroups: ["stable.dwk"]
+    resources: ["dummysites"]
+    verbs: ["get", "list", "watch"]
+  # Create the ConfigMap and Service for each site
+  - apiGroups: [""]
+    resources: ["configmaps", "services"]
+    verbs: ["create"]
+  # Create the nginx Deployment for each site
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["create"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: dummysite-controller
+  namespace: default
+subjects:
+  - kind: ServiceAccount
+    name: dummysite-controller
+    namespace: default
+roleRef:
+  kind: Role
+  name: dummysite-controller
+  apiGroup: rbac.authorization.k8s.io
