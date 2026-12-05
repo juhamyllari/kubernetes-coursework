@@ -20,6 +20,7 @@ spec:
   its web root) and a Service, all named `dummysite-<name>`.
 - The created objects have an `ownerReferences` entry pointing at the DummySite, so deleting the DummySite deletes them too.
   The controller has no delete code.
+- The fetch sends its own `User-Agent`, because some sites (Wikipedia, for one) reject Python's default one with a 403.
 - A `<base href>` tag is inserted into the HTML so relative links (CSS, images) load from the original site.
 - `manifests/rbac.yaml`: ServiceAccount, Role and RoleBinding. The Role allows get/list/watch on `dummysites` and create on
   `configmaps`, `services` and `deployments`, in the `default` namespace only.

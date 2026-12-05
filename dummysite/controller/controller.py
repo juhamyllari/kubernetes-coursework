@@ -13,6 +13,7 @@ PLURAL = "dummysites"
 # which matches the namespaced Role we will give it.
 NAMESPACE = os.environ.get("NAMESPACE", "default")
 NGINX_IMAGE = os.environ.get("NGINX_IMAGE", "nginx:1.27-alpine")
+USER_AGENT = "dummysite-controller/1.0 (Kubernetes coursework)"
 
 
 def load_kube_config():
@@ -23,7 +24,9 @@ def load_kube_config():
 
 
 def fetch_html(url):
-    with urllib.request.urlopen(url, timeout=15) as response:
+    # Some sites (e.g. Wikipedia) reject Python's default User-Agent with 403.
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(request, timeout=15) as response:
         html = response.read().decode("utf-8", errors="replace")
     # Relative links (CSS, images) would break when served from our own
     # address. A <base> tag makes the browser resolve them against the
