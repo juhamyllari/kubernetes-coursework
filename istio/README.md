@@ -15,8 +15,11 @@ k3d cluster create istio --api-port 6550 --k3s-arg '--disable=traefik@server:*' 
 Kiali needs Prometheus. Installed with Helm into `monitoring`:
 
 ```sh
-helm install prom prometheus-community/prometheus -n monitoring --create-namespace
+helm install prom prometheus-community/prometheus -n monitoring --create-namespace \
+  --set server.global.scrape_interval=15s
 ```
+
+The chart's default scrape interval is 1m. Kiali's graph defaults to "Last 1m", and a rate over one minute needs at least two samples, so with the default interval the graph stays empty even though the metrics exist.
 
 ## Istio
 
