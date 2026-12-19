@@ -23,7 +23,7 @@ resources:
 images:
 - name: pingpong
   newName: europe-north1-docker.pkg.dev/dwk-gke-509508/dwk-repo/pingpong
-  newTag: 28dd67ceae89bd33f77809d7df68add24e519670
+  newTag: 968fc50d7c2b1e5cd1a3aafb356cba70a49d4e7e
 - name: stamppong
   newName: europe-north1-docker.pkg.dev/dwk-gke-509508/dwk-repo/stamppong
-  newTag: 28dd67ceae89bd33f77809d7df68add24e519670
+  newTag: 968fc50d7c2b1e5cd1a3aafb356cba70a49d4e7e
