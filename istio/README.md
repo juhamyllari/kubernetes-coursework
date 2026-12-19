@@ -1,3 +1,5 @@
+> **Exercise 5.3:** the log app in this mesh, with a 75/25 greeter split, is in [log_output](log_output). It uses the cluster set up below.
+
 # Exercise 5.2: Istio ambient mode on k3d
 
 Follows the Istio ambient [getting started](https://istio.io/latest/docs/ambient/getting-started/) guide up to "Clean up", with Istio 1.32.2.
