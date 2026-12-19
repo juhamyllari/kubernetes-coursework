@@ -1,0 +1,74 @@
+# Exercise 5.3: the log output app in the Istio ambient mesh on a local k3d
+# cluster. Reuses the GKE setup in ../../log_output and changes only what differs here.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: exercises
+
+resources:
+- ../../log_output
+- pingpong-deployment.yaml
+- greeter.yaml
+- greeter-route.yaml
+- waypoint.yaml
+
+patches:
+# Enroll the namespace in ambient mode and send its traffic through the waypoint.
+- target:
+    kind: Namespace
+    name: exercises
+  patch: |-
+    - op: add
+      path: /metadata/labels
+      value:
+        istio.io/dataplane-mode: ambient
+        istio.io/use-waypoint: waypoint
+# Istio's ingress gateway instead of the GKE load balancer. ClusterIP, as k3d
+# has no LoadBalancer for it here; reached with kubectl port-forward.
+- target:
+    kind: Gateway
+    name: my-gateway
+  patch: |-
+    - op: replace
+      path: /spec/gatewayClassName
+      value: istio
+    - op: add
+      path: /metadata/annotations
+      value:
+        networking.istio.io/service-type: ClusterIP
+- target:
+    kind: Deployment
+    name: stamppong-deployment
+  patch: |-
+    - op: add
+      path: /spec/template/spec/containers/0/env/-
+      value:
+        name: GREETER_SERVICE_URL
+        value: http://greeter-svc:80/
+# GKE-only health check, and the Argo Rollout (replaced by a plain Deployment).
+- patch: |-
+    $patch: delete
+    apiVersion: networking.gke.io/v1
+    kind: HealthCheckPolicy
+    metadata:
+      name: pingpong-healthcheck
+      namespace: exercises
+- patch: |-
+    $patch: delete
+    apiVersion: argoproj.io/v1alpha1
+    kind: Rollout
+    metadata:
+      name: pingpong-rollout
+      namespace: exercises
+
+# Locally built images, imported with `k3d image import`. stamppong's `name` is
+# the image after the base's own override; pingpong's Deployment is this
+# overlay's own, so it still has the plain name. A tag other than `latest` keeps
+# the pull policy at IfNotPresent, so the imported images are used.
+images:
+- name: pingpong
+  newTag: local
+- name: europe-north1-docker.pkg.dev/dwk-gke-509508/dwk-repo/stamppong
+  newName: stamppong
+  newTag: local
+- name: greeter
+  newTag: local

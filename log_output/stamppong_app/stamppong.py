@@ -20,6 +20,9 @@ if "COUNTER_SERVICE_URL" in os.environ:
 else:
     print(f"COUNTER_SERVICE_URL is not set, using default: {COUNTER_SERVICE_URL}")
 
+# Optional greeter service (exercise 5.3). If unset, no greeting is shown.
+GREETER_SERVICE_URL = os.environ.get("GREETER_SERVICE_URL")
+
 # Read file content from ConfigMap at startup
 CONFIG_FILE_PATH = "/etc/config/information.txt"
 if os.path.exists(CONFIG_FILE_PATH):
@@ -52,6 +55,18 @@ async def get_pong_count() -> int:
         return -1
 
 
+async def get_greeting() -> str:
+    """Fetch a greeting from the greeter service; an error text on failure."""
+    try:
+        async with httpx.AsyncClient(timeout=3.0) as client:
+            response = await client.get(GREETER_SERVICE_URL)
+            response.raise_for_status()
+            return response.text
+    except Exception as e:
+        print(f"Error fetching greeting: {e}")
+        return "(greeter unavailable)"
+
+
 # Readiness probe: ready only if we can actually get data from pingpong.
 # Uses /pings, which only reads the counter (unlike pingpong's "/").
 @app.get("/ready")
@@ -69,6 +84,8 @@ async def read_root():
     pong_count = await get_pong_count()
     timestamp = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
     body = f"{combined_message}\n{timestamp}: {SERVER_UUID}.\nPing / Pongs: {pong_count}"
+    if GREETER_SERVICE_URL:
+        body += f"\ngreetings: {await get_greeting()}"
 
     return Response(content=body, media_type="text/plain; charset=utf-8")
 
