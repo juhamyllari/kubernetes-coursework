@@ -58,3 +58,4 @@ My coursework for the UH Kubernetes course
 - [5.1.](https://github.com/juhamyllari/kubernetes-coursework/tree/5.1/dummysite)
 - [5.2.](https://github.com/juhamyllari/kubernetes-coursework/tree/5.2/istio)
 - [5.3.](https://github.com/juhamyllari/kubernetes-coursework/tree/5.3/istio/log_output)
+- [5.4.](https://github.com/juhamyllari/kubernetes-coursework/tree/5.4/wikipedia)
