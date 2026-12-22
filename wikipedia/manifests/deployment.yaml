@@ -37,10 +37,14 @@ spec:
             - sh
             - -c
             - |
+              # The shell is PID 1, which ignores SIGTERM unless trapped:
+              # without this, stopping the pod waits out the 30 s grace period.
+              trap 'exit 0' TERM
               while true; do
                 wait_s=$((MIN_SECONDS + RANDOM % (MAX_SECONDS - MIN_SECONDS + 1)))
                 echo "next page in ${wait_s}s"
-                sleep "$wait_s"
+                # Sleep in the background and wait, so the trap runs at once.
+                sleep "$wait_s" & wait $!
                 sh /scripts/fetch.sh https://en.wikipedia.org/wiki/Special:Random \
                   || echo "fetch failed, keeping the current page"
               done
