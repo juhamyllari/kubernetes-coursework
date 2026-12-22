@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: wikipedia-fetch
+data:
+  # fetch.sh URL: download URL and make it the page nginx serves.
+  # Used by both the init container and the sidecar.
+  fetch.sh: |
+    #!/bin/sh
+    set -eu
+    url=$1
+    tmp=/www/.index.html.tmp
+    # Wikipedia rejects clients without a descriptive User-Agent (403).
+    # -L follows redirects (Special:Random answers with a 302).
+    curl -fsSL -A "wikipedia-sidecar/1.0 (Kubernetes coursework)" -o "$tmp" "$url"
+    # Wikipedia uses root-relative URLs (/w/load.php, /wiki/...); point them
+    # back at Wikipedia so the copy gets its CSS and working links.
+    sed -i 's|<head>|<head><base href="https://en.wikipedia.org/">|' "$tmp"
+    # Rename into place so nginx never serves a half-written file.
+    mv "$tmp" /www/index.html
+    echo "$(date -u +%FT%TZ) saved: $(grep -o '<title>[^<]*' /www/index.html | cut -c8-)"

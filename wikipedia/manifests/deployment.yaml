@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wikipedia
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: wikipedia
+  template:
+    metadata:
+      labels:
+        app: wikipedia
+    spec:
+      initContainers:
+        # Plain init container: runs to completion before anything else starts.
+        - name: fetch-kubernetes
+          image: curlimages/curl:8.24.0
+          command: ["sh", "/scripts/fetch.sh", "https://en.wikipedia.org/wiki/Kubernetes"]
+          volumeMounts:
+            - name: www
+              mountPath: /www
+            - name: scripts
+              mountPath: /scripts
+        # Native sidecar (Kubernetes 1.29+): restartPolicy Always makes this
+        # init container keep running alongside nginx instead of having to
+        # exit. It starts after fetch-kubernetes has finished.
+        - name: random-page
+          image: curlimages/curl:8.24.0
+          restartPolicy: Always
+          env:
+            - name: MIN_SECONDS
+              value: "300"
+            - name: MAX_SECONDS
+              value: "900"
+          command:
+            - sh
+            - -c
+            - |
+              while true; do
+                wait_s=$((MIN_SECONDS + RANDOM % (MAX_SECONDS - MIN_SECONDS + 1)))
+                echo "next page in ${wait_s}s"
+                sleep "$wait_s"
+                sh /scripts/fetch.sh https://en.wikipedia.org/wiki/Special:Random \
+                  || echo "fetch failed, keeping the current page"
+              done
+          volumeMounts:
+            - name: www
+              mountPath: /www
+            - name: scripts
+              mountPath: /scripts
+      containers:
+        - name: nginx
+          image: nginx:1.29-alpine
+          ports:
+            - containerPort: 80
+          volumeMounts:
+            - name: www
+              mountPath: /usr/share/nginx/html
+              readOnly: true
+      volumes:
+        # Lives as long as the pod, shared by all three containers.
+        - name: www
+          emptyDir: {}
+        - name: scripts
+          configMap:
+            name: wikipedia-fetch
